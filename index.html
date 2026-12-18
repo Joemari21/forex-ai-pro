@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131c">
+<title>FOREX AI PRO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#151b26;--line:#293346;--muted:#9aa8bb;--gold:#e6bd62;--green:#3bd28b;--red:#ff6b75}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#121827,#090b10 65%);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f6fb}
+main{max-width:720px;margin:auto;padding:18px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px}.brand{font-weight:800;letter-spacing:.08em}.tag{font-size:12px;color:#131820;background:var(--gold);padding:6px 9px;border-radius:20px;font-weight:700}
+.card{background:rgba(21,27,38,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 32px #0004}
+h1{font-size:25px;margin:4px 0}h2{font-size:17px;margin:0 0 12px}.muted,.hint{color:var(--muted)}.hint{font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #39465d;background:#0d121b;color:#fff;font-size:16px}
+button{border:0;border-radius:12px;padding:13px 16px;background:var(--gold);color:#151515;font-weight:800;font-size:15px;width:100%;margin-top:14px}
+button.secondary{background:#273247;color:#fff}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:12px;color:var(--muted)}
+.result{font-size:26px;font-weight:900;margin:4px 0}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #283142}.row:last-child{border:0}
+footer{font-size:12px;color:var(--muted);line-height:1.55;padding:10px}
+</style>
+</head>
+<body><main>
+<div class="top"><div><div class="brand">FOREX AI PRO</div><div class="muted" style="font-size:12px">FBS demo · GBP/USD · Signal assistant</div></div><span class="tag">DEMO ONLY</span></div>
+<section class="card">
+<h1>Market signal workspace</h1>
+<p class="muted">Enter the latest readings from your MT5 chart. This starter version does not connect to live quotes or place trades.</p>
+<div class="grid">
+<div><label>Pair</label><select id="pair"><option>GBP/USD</option></select></div>
+<div><label>Timeframe</label><select id="tf"><option>M5</option><option>M15</option><option>H1</option></select></div>
+</div>
+<div class="grid">
+<div><label>Current price</label><input id="price" inputmode="decimal" placeholder="1.27782"></div>
+<div><label>EMA 20</label><input id="ema20" inputmode="decimal" placeholder="1.27800"></div>
+<div><label>EMA 50</label><input id="ema50" inputmode="decimal" placeholder="1.27780"></div>
+<div><label>RSI (14)</label><input id="rsi" inputmode="decimal" placeholder="50"></div>
+<div><label>ATR (pips)</label><input id="atr" inputmode="decimal" placeholder="8"></div>
+<div><label>Spread (points)</label><input id="spread" inputmode="decimal" placeholder="e.g. 15"></div>
+</div>
+<button id="analyze">Analyze setup</button>
+<div id="result" class="card" style="margin:14px 0 0;background:#0d121b;display:none" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>Online AI connection</h2>
+<p class="hint">Advanced online AI is not connected in this starter build. To add it safely, a developer must connect a secure server-side API proxy and a trusted market-data feed. Never put an AI API key or FBS password in this app.</p>
+<span class="pill">No API key stored</span> <span class="pill">No broker connection</span>
+</section>
+<section class="card">
+<h2>Risk rules</h2>
+<div class="row"><span>Trade execution</span><b>OFF</b></div>
+<div class="row"><span>Account mode</span><b>Demo only</b></div>
+<div class="row"><span>Risk guide</span><b>0.5% max per idea</b></div>
+<div class="row"><span>Martingale</span><b>Disabled</b></div>
+<p class="hint">Stop-loss and take-profit are illustrative estimates from ATR, not guaranteed execution prices. Spread, slippage, commissions and broker contract specifications can change actual results.</p>
+</section>
+<footer>FOREX AI PRO is an educational signal-assistant prototype, not financial advice. It is not affiliated with FBS or MetaTrader. Verify every reading and never use it as a promise of profit.</footer>
+</main>
+<script>
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const el=id=>document.getElementById(id);
+function num(id){return Number(el(id).value.trim())}
+el('analyze').addEventListener('click',()=>{
+ const p=num('price'),f=num('ema20'),s=num('ema50'),r=num('rsi'),a=num('atr'),sp=num('spread');
+ const box=el('result');box.style.display='block';
+ if(![p,f,s,r,a,sp].every(Number.isFinite)||[p,f,s,a].some(x=>x<=0)||r<0||r>100||sp<0){
+  box.innerHTML='<div class="result wait">CHECK INPUTS</div><p class="hint">Enter valid price, EMA, RSI (0–100), ATR and spread readings.</p>';return;
+ }
+ let side='WAIT',reason='The trend and momentum filters do not agree. Wait for clearer confirmation.';
+ if(f>s && r>=55 && sp<=30){side='BUY';reason='EMA 20 is above EMA 50 and RSI confirms bullish momentum; spread is within the prototype filter.';}
+ if(f<s && r<=45 && sp<=30){side='SELL';reason='EMA 20 is below EMA 50 and RSI confirms bearish momentum; spread is within the prototype filter.';}
+ if(sp>30){side='WAIT';reason='Spread exceeds the prototype maximum of 30 points.';}
+ const dist=a*0.0001*1.5;
+ const cls=side.toLowerCase();
+ const sl=side==='BUY'?(p-dist):side==='SELL'?(p+dist):null;
+ const tp=side==='BUY'?(p+dist*1.5):side==='SELL'?(p-dist*1.5):null;
+ box.innerHTML=`<div class="muted">RULE-BASED SIGNAL · ${el('pair').value} · ${el('tf').value}</div><div class="result ${cls}">${side}</div><p>${reason}</p>${side!=='WAIT'?`<div class="row"><span>Reference price</span><b>${p.toFixed(5)}</b></div><div class="row"><span>Illustrative stop loss</span><b>${sl.toFixed(5)}</b></div><div class="row"><span>Illustrative take profit</span><b>${tp.toFixed(5)}</b></div>`:''}<p class="hint">Not an AI-generated prediction and not a live signal. Confirm with a complete candle close and your MT5 broker's current prices.</p>`;
+});
+</script>
+</body></html>
